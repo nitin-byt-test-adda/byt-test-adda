@@ -7,48 +7,34 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "20"
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '21'
+          distribution: "temurin"
+          java-version: "17"
 
-      - name: Install Capacitor & build Android project
+      - name: Setup Capacitor Android
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Test Adda" "com.nitinbyt.testadda" --web-dir=www
           npx cap add android
+          cp capacitor.config.json android/app/src/main/assets/capacitor.config.json
           npx cap copy android
 
-      - name: Generate temporary keystore
+      - name: Build APK
         run: |
-          mkdir -p android/app
-          keytool -genkeypair -v -keystore android/app/release.keystore \
-            -alias testadda -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass android123 -keypass android123 \
-            -dname "CN=Nitin, OU=TestAdda, O=BYT, L=Bhatapara, S=CG, C=IN"
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
 
-      - name: Build & Sign Release APK
-        working-directory: android/app
-        run: |
-          ../gradlew assembleRelease \
-            -Pandroid.injected.signing.store.file=release.keystore \
-            -Pandroid.injected.signing.store.password=android123 \
-            -Pandroid.injected.signing.key.alias=testadda \
-            -Pandroid.injected.signing.key.password=android123
-
-      - name: Upload Release APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: test-adda-release-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: android/app/build/outputs/apk/release/*.apk
           
