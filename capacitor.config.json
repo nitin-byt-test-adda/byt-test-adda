@@ -1,0 +1,6 @@
+{
+  "appId": "com.nitinbyt.testadda",
+  "appName": "Test Adda",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
